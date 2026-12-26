@@ -2,7 +2,10 @@
   "mcpServers": {
     "local-tools": {
       "command": "node",
-      "args": ["../impossible-mcp-template/dist/cli.js"]
+      "args": ["../impossible-mcp/dist/cli.js"]
+    },
+    "http-tools": {
+      "url": "http://127.0.0.1:3333/mcp"
     }
   }
 }
