@@ -16,7 +16,7 @@ ReAct means **Reasoning and Acting**. This repository is an agent runtime, not a
 
 - current LangChain `createAgent` runtime backed by LangGraph
 - local OpenAI-compatible model configuration
-- built-in example tools and optional MCP tool discovery
+- built-in example tools and optional MCP tool discovery over stdio or Streamable HTTP
 - conversation threads with in-memory checkpointing
 - step limits, request deadlines, cancellation, and graceful shutdown
 - CLI, terminal JSON, and server-sent event HTTP entry points
@@ -60,20 +60,24 @@ For incremental model output, send the same request body to `/v1/chat/stream` an
 
 ## Add MCP tools
 
-Create a configuration file:
+Create a configuration file. A server is either a command the agent starts and talks to over stdio, or a running server it reaches by URL over Streamable HTTP:
 
 ```json
 {
   "mcpServers": {
     "local-tools": {
       "command": "node",
-      "args": ["../impossible-mcp-template/dist/cli.js"]
+      "args": ["../impossible-mcp/dist/cli.js"]
+    },
+    "shared-tools": {
+      "url": "http://127.0.0.1:3333/mcp",
+      "headers": { "Authorization": "Bearer ${SHARED_TOOLS_TOKEN}" }
     }
   }
 }
 ```
 
-Set `MCP_CONFIG_PATH` to its path. Tools from every configured server become available beside the built-in examples.
+Set `MCP_CONFIG_PATH` to its path. Tools from every configured server become available beside the built-in examples. `${NAME}` in `headers` and `env` reads the environment variable `NAME`, so tokens stay out of the file. See [Tools and MCP](docs/tools-and-mcp.md) for every field.
 
 ## Commands
 

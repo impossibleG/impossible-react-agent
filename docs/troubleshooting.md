@@ -10,4 +10,4 @@ The Compose file uses `host.docker.internal`. Linux installations may need the i
 
 ## MCP tools are missing
 
-Validate `MCP_CONFIG_PATH`, run each configured command directly, and use absolute paths where the host process has a different working directory.
+Validate `MCP_CONFIG_PATH`, run each configured command directly, and use absolute paths or `cwd` where the host process has a different working directory. For an HTTP server, confirm the URL includes its endpoint path (often `/mcp`) and that the server is running before the agent starts. From inside Docker, `127.0.0.1` is the container itself, so use `host.docker.internal` to reach a server on the host.
