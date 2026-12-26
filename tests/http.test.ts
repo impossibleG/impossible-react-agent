@@ -58,6 +58,18 @@ describe("agent HTTP API", () => {
     agent.streamEvents = vi.fn().mockImplementation(async function* () {
       await Promise.resolve();
       yield {
+        event: "on_tool_start",
+        name: "word_count",
+        run_id: "run-1",
+        data: { input: { text: "hello" } },
+      };
+      yield {
+        event: "on_tool_end",
+        name: "word_count",
+        run_id: "run-1",
+        data: { output: '{"words":1}' },
+      };
+      yield {
         event: "on_chat_model_stream",
         data: { chunk: new AIMessageChunk("hello") },
       };
@@ -70,6 +82,9 @@ describe("agent HTTP API", () => {
     });
     expect(response.headers.get("content-type")).toContain("text/event-stream");
     const body = await response.text();
+    expect(body).toContain("event: tool_start");
+    expect(body).toContain('"input":{"text":"hello"}');
+    expect(body).toContain("event: tool_end");
     expect(body).toContain("event: text");
     expect(body).toContain('"text":"hello"');
     expect(body).toContain("event: done");

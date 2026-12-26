@@ -19,7 +19,7 @@ ReAct means **Reasoning and Acting**. This repository is an agent runtime, not a
 - built-in example tools and optional MCP tool discovery
 - conversation threads with in-memory checkpointing
 - step limits, request deadlines, cancellation, and graceful shutdown
-- CLI, terminal JSON, and server-sent event HTTP entry points
+- CLI, terminal JSON, and server-sent event HTTP entry points that show each tool call and result
 - strict TypeScript, protocol-independent tests, integration tests, and coverage gates
 - Docker, Compose, CI, security scanning, and release automation
 - complete documentation and Impossible G repository artwork
@@ -56,7 +56,15 @@ curl http://127.0.0.1:4141/v1/chat \
 ```
 
 Health and readiness routes are available at `/healthz` and `/readyz`.
-For incremental model output, send the same request body to `/v1/chat/stream` and consume the server-sent events.
+To watch the agent work, send the same request body to `/v1/chat/stream`. The server-sent events carry each tool call with its arguments, each tool result or error, and the model's text as it streams:
+
+```bash
+curl -N http://127.0.0.1:4141/v1/chat/stream \
+  -H "content-type: application/json" \
+  -d '{"input":"Count the words in: local models belong to you"}'
+```
+
+See [HTTP API](docs/http-api.md) for the event list.
 
 ## Add MCP tools
 
