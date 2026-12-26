@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { z } from "zod";
 
 const schema = z.object({
@@ -49,4 +51,27 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): AgentC
     port: value.AGENT_PORT,
     ...(value.MCP_CONFIG_PATH ? { mcpConfigPath: value.MCP_CONFIG_PATH } : {}),
   };
+}
+
+/**
+ * Read KEY=value settings from an env file into `environment`. Values already present in the
+ * environment win, so shell variables and container settings still override the file.
+ * A missing file is skipped unless `required` is set; returns whether a file was read.
+ */
+export function loadEnvFile(
+  path: string,
+  options: { required?: boolean; environment?: NodeJS.ProcessEnv } = {},
+): boolean {
+  const environment = options.environment ?? process.env;
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (cause) {
+    if (!options.required && (cause as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw new Error(`Cannot read env file ${path}: ${(cause as Error).message}`, { cause });
+  }
+  for (const [key, value] of Object.entries(parseEnv(text))) {
+    if (environment[key] === undefined) environment[key] = value;
+  }
+  return true;
 }
