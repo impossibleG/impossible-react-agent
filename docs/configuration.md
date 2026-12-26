@@ -1,5 +1,7 @@
 # Configuration
 
+Settings come from environment variables. The CLI also reads a `.env` file from the working directory when one exists, so `cp .env.example .env` is enough to configure a local run. Pass `--dotenv <path>` to read a different file; the command fails if that file is missing. Variables already set in the shell or container take precedence over the file. The Docker image does not include `.env`, so set container variables in `compose.yaml` or with `--env`.
+
 | Variable              | Default                     | Description                         |
 | --------------------- | --------------------------- | ----------------------------------- |
 | `MODEL_BASE_URL`      | `http://127.0.0.1:11434/v1` | OpenAI-compatible base URL          |

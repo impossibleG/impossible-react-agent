@@ -35,6 +35,8 @@ npm run build
 npm start -- --input "Count the words in: local models belong to you"
 ```
 
+The CLI reads `.env` from the working directory, and variables already set in your shell take precedence. Use `--dotenv <path>` to point at another file.
+
 On PowerShell:
 
 ```powershell

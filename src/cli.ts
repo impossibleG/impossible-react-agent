@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { loadConfig } from "./config.js";
+import { loadConfig, loadEnvFile } from "./config.js";
 import { createLogger } from "./logger.js";
 import { createRuntime } from "./runtime.js";
 import { runAgent } from "./runner.js";
@@ -14,11 +14,18 @@ const program = new Command()
   .option("-i, --input <text>", "run one prompt and exit")
   .option("--thread <id>", "conversation thread identifier")
   .option("--serve", "start the HTTP API")
+  .option("--dotenv <path>", "read settings from this file instead of ./.env")
   .parse();
 
-const options = program.opts<{ input?: string; thread?: string; serve?: boolean }>();
+const options = program.opts<{
+  input?: string;
+  thread?: string;
+  serve?: boolean;
+  dotenv?: string;
+}>();
 
 try {
+  loadEnvFile(options.dotenv ?? ".env", { required: options.dotenv !== undefined });
   const config = loadConfig();
   const logger = createLogger(config);
   const runtime = await createRuntime(config, logger);
